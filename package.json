@@ -12,7 +12,8 @@
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "postinstall": "electron-builder install-app-deps",
-    "dist": "npm run typecheck && electron-vite build && electron-builder --win nsis --x64"
+    "dist": "npm run typecheck && electron-vite build && electron-builder --win nsis --x64",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

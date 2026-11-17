@@ -1,13 +1,18 @@
 import { app, BrowserWindow, Menu, Tray, dialog, nativeImage, session } from 'electron'
-import { join } from 'path'
-import iconAsset from '../../resources/icon.png?asset'
-import trayAsset from '../../resources/tray.png?asset'
+import { join, sep } from 'path'
+import iconPath from '../../resources/icon.png?asset'
+import trayPath from '../../resources/tray.png?asset'
 import { registerIpc } from './ipc'
 import { closeDb, getDb, getSetting, setSetting } from './db'
 import { onDataChanged } from './events-bus'
 import { HIDDEN_ARG, initAutoStart } from './app-settings'
 import { startScheduler, stopScheduler } from './scheduler'
 import { devSnapshot } from './dev-snapshot'
+
+// Icons are unpacked from the asar archive: Windows needs real files for the tray and notifications.
+const unpacked = (p: string): string => p.replace(`app.asar${sep}`, `app.asar.unpacked${sep}`)
+const iconAsset = unpacked(iconPath)
+const trayAsset = unpacked(trayPath)
 
 const isTestRun = !app.isPackaged && !!(process.env['MEDISUIVI_SNAPSHOT'] || process.env['MEDISUIVI_EVAL'])
 

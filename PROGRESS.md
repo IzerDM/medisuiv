@@ -10,10 +10,15 @@
 - [x] CP7 — Corbeille
 - [x] CP8 — Excel export/import
 - [x] CP9 — Sauvegarde et restauration
-- [ ] CP10 — Build et vérification finale
+- [x] CP10 — Build et vérification finale
 
 ## Prochaine étape
-CP10 — Build (electron-builder NSIS), vérification hors ligne, GUIDE.md, README.md.
+Tous les checkpoints sont terminés. En attente de la relecture / validation (rien n'a été poussé).
+
+### À vérifier à la main (non testable automatiquement ici)
+- Installer `release/MediSuivi-Setup-1.0.0.exe`, vérifier raccourcis Bureau + menu Démarrer, l'icône du tray, et une notification réelle avec le bouton de test (en dev) ou un vrai RDV.
+- Redémarrer Windows : MédiSuivi doit démarrer caché dans le tray.
+- Cliquer une notification depuis le Centre de notifications Windows (fonctionne tant que MédiSuivi tourne).
 
 ## Décisions techniques
 - **Versions** : Electron 45.3.4, electron-vite 6, Vite 8, React 19, TypeScript 5.9 (pas TS 7 natif, pour la stabilité), Tailwind 4 (plugin `@tailwindcss/vite`), better-sqlite3 13.2.
@@ -64,5 +69,12 @@ CP10 — Build (electron-builder NSIS), vérification hors ligne, GUIDE.md, READ
 - **Sauvegarde (CP9)** — `src/main/backup.ts` : API `backup()` de better-sqlite3 vers `medisuivi-backup-YYYY-MM-DD-HHmm.db` (suffixe `-2`… si le nom existe), puis la copie est passée en `journal_mode=DELETE` (fichier unique, sans -wal/-shm) et vérifiée (`quick_check`). Dernier dossier mémorisé. Messages clairs si clé retirée / protégée / pleine.
 - **Restauration** : le fichier est vérifié (table `settings`, `schema_version` ≤ version de l'app, `quick_check`) et son contenu affiché (patients, dossiers, date) avant confirmation. Copie de sécurité automatique dans `userData/sauvegardes-auto/avant-restauration-….db` (10 dernières conservées), fermeture de la base, remplacement, réouverture + migrations ; en cas d'échec, retour automatique à la copie de sécurité. Les réglages propres au PC (démarrage auto, dossier/date de dernière sauvegarde) sont conservés. La fenêtre se recharge ensuite.
 
+- **Build (CP10)** : `electron-builder.yml` — appId `ma.medisuivi.app`, productName « MédiSuivi », exécutable `MediSuivi.exe`, NSIS x64 assisté en français, installation par utilisateur (`perMachine: false`, pas d'élévation), raccourcis Bureau + menu Démarrer, les données ne sont pas supprimées à la désinstallation. `npmRebuild: false` (prébuild N-API). Seul le binaire `win32-x64.node` de better-sqlite3 est embarqué. `resources/` (icônes) est désarchivé de l'asar car Windows a besoin de vrais fichiers pour le tray et les notifications (bug trouvé et corrigé pendant la vérification du paquet).
+- **Vérification hors ligne** : aucune occurrence de `http://`, `https://` ni `fetch(` dans `src/` et les fichiers de configuration. Dans le bundle, seules des chaînes inertes de bibliothèques (liens de documentation, espaces de noms XML) ; aucun `fetch`/`XMLHttpRequest`/`WebSocket`. En plus, toute requête non locale est annulée à l'exécution. Le correcteur orthographique (qui téléchargerait des dictionnaires) est désactivé.
+- **Paquet vérifié** : avec `ELECTRON_RUN_AS_NODE`, l'exécutable packagé charge better-sqlite3 (SQLite 3.54.1) et exceljs depuis l'asar ; icônes présentes dans `app.asar.unpacked`. L'app packagée n'a pas été lancée ici (elle aurait inscrit le démarrage automatique dans le registre de ce PC).
+- **Non signé** : SmartScreen avertira au premier lancement (procédure décrite dans GUIDE.md).
+
 ## Lancer
 - `npm install` puis `npm run dev`.
+- Installeur : `npm run dist` → `release/MediSuivi-Setup-1.0.0.exe`.
+- Icônes : `npm run icons`.
