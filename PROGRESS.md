@@ -3,7 +3,7 @@
 ## État des checkpoints
 - [x] CP1 — Mise en place du projet
 - [x] CP2 — Base de données
-- [ ] CP3 — Paramètres (champs et statuts)
+- [x] CP3 — Paramètres (champs et statuts)
 - [ ] CP4 — Patients et dossiers
 - [ ] CP5 — Notifications, tray, démarrage auto
 - [ ] CP6 — Tableau de bord et calendrier
@@ -13,7 +13,7 @@
 - [ ] CP10 — Build et vérification finale
 
 ## Prochaine étape
-CP3 — Paramètres (gestion des champs et statuts).
+CP4 — Patients et dossiers.
 
 ## Décisions techniques
 - **Versions** : Electron 45.3.4, electron-vite 6, Vite 8, React 19, TypeScript 5.9 (pas TS 7 natif, pour la stabilité), Tailwind 4 (plugin `@tailwindcss/vite`), better-sqlite3 13.2.
@@ -35,6 +35,9 @@ CP3 — Paramètres (gestion des champs et statuts).
 - **Alertes** : colonne `missed` ajoutée (alerte arrivée à échéance pendant que l'app était fermée).
 - **Bus interne** `src/main/events-bus.ts` : chaque mutation appelle `dataChanged()` (recalcul des alertes + rafraîchissement de l'UI au CP5).
 - **Test (dev)** : `MEDISUIVI_EVAL=<fichier.js>` exécute un script dans le renderer et affiche le résultat JSON.
+
+- **UI** : kit maison dans `components/ui.tsx` (Button, Input, Modal, StatusBadge…) + `components/feedback.tsx` (toasts `useToast()` et confirmations `useConfirm()` en promesse). `lib/hooks.ts#useData` recharge automatiquement quand le main émet `data-changed`.
+- **Paramètres** : onglets Champs patient / Statuts (Sauvegarde et Général ajoutés aux CP5/CP9). Réordonnancement par flèches haut/bas. Palette de 12 couleurs douces (`lib/labels.ts`).
 
 ## Lancer
 - `npm install` puis `npm run dev`.

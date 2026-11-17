@@ -1,4 +1,5 @@
 import Sidebar from './components/Sidebar'
+import { FeedbackProvider } from './components/feedback'
 import { useRoute } from './lib/router'
 import Dashboard from './pages/Dashboard'
 import Patients from './pages/Patients'
@@ -17,6 +18,7 @@ function Page({ path }: { path: string }): React.JSX.Element {
 export default function App(): React.JSX.Element {
   const path = useRoute()
   return (
+    <FeedbackProvider>
     <div className="flex h-full">
       <Sidebar path={path} />
       <main className="flex-1 overflow-y-auto">
@@ -25,5 +27,6 @@ export default function App(): React.JSX.Element {
         </div>
       </main>
     </div>
+    </FeedbackProvider>
   )
 }

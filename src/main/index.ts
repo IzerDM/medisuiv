@@ -2,6 +2,7 @@ import { app, BrowserWindow, session } from 'electron'
 import { join } from 'path'
 import { registerIpc } from './ipc'
 import { closeDb } from './db'
+import { onDataChanged } from './events-bus'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -20,7 +21,8 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      spellcheck: false
+      spellcheck: false,
+      backgroundThrottling: !process.env['MEDISUIVI_SNAPSHOT']
     }
   })
 
@@ -65,6 +67,15 @@ app.whenReady().then(() => {
   blockNetwork()
   registerIpc()
   createWindow()
+  // Tell the renderer to refresh whenever data changes (debounced).
+  let pending: NodeJS.Timeout | null = null
+  onDataChanged(() => {
+    if (pending) return
+    pending = setTimeout(() => {
+      pending = null
+      mainWindow?.webContents.send('data-changed')
+    }, 150)
+  })
 })
 
 app.on('window-all-closed', () => {
@@ -92,7 +103,9 @@ function devSnapshot(win: BrowserWindow): void {
       }
     }
     for (let i = 0; i < routes.length; i++) {
-      await win.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(routes[i])}`)
+      if (routes[i] !== '=') await win.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(routes[i])}`)
+      win.show()
+      win.webContents.invalidate()
       await new Promise((r) => setTimeout(r, 1500))
       const img = await win.webContents.capturePage()
       fs.writeFileSync(join(dir!, `snap-${i}.png`), img.toPNG())
