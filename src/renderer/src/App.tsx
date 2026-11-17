@@ -3,11 +3,14 @@ import { FeedbackProvider } from './components/feedback'
 import { useRoute } from './lib/router'
 import Dashboard from './pages/Dashboard'
 import Patients from './pages/Patients'
+import PatientPage from './pages/PatientPage'
 import Calendar from './pages/Calendar'
 import Trash from './pages/Trash'
 import Settings from './pages/Settings'
 
 function Page({ path }: { path: string }): React.JSX.Element {
+  const m = /^\/patients\/(\d+)/.exec(path)
+  if (m) return <PatientPage key={m[1]} id={Number(m[1])} />
   if (path.startsWith('/patients')) return <Patients />
   if (path.startsWith('/calendrier')) return <Calendar />
   if (path.startsWith('/corbeille')) return <Trash />

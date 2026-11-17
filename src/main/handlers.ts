@@ -39,5 +39,6 @@ export const handlers: Impl = {
   deleteEpisode: (id) => episodes.softDeleteEpisode(id),
   addEvent: (episodeId, input) => episodes.addEvent(episodeId, input),
   updateEvent: (eventId, input) => episodes.updateEvent(eventId, input),
-  deleteEvent: (eventId) => episodes.deleteEvent(eventId)
+  deleteEvent: (eventId) => episodes.deleteEvent(eventId),
+  listHospitalSuggestions: () => episodes.listHospitalSuggestions()
 }

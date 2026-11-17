@@ -49,6 +49,7 @@ export interface Api {
   addEvent(episodeId: number, input: EventInput): Promise<void>
   updateEvent(eventId: number, input: EventInput): Promise<void>
   deleteEvent(eventId: number): Promise<void>
+  listHospitalSuggestions(): Promise<string[]>
 }
 
 export type ApiChannel = keyof Api
@@ -78,7 +79,8 @@ export const API_CHANNELS = [
   'deleteEpisode',
   'addEvent',
   'updateEvent',
-  'deleteEvent'
+  'deleteEvent',
+  'listHospitalSuggestions'
 ] as const satisfies readonly ApiChannel[]
 
 // Compile-time check: every Api method is listed in API_CHANNELS.

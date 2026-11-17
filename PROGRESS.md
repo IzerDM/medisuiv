@@ -4,7 +4,7 @@
 - [x] CP1 — Mise en place du projet
 - [x] CP2 — Base de données
 - [x] CP3 — Paramètres (champs et statuts)
-- [ ] CP4 — Patients et dossiers
+- [x] CP4 — Patients et dossiers
 - [ ] CP5 — Notifications, tray, démarrage auto
 - [ ] CP6 — Tableau de bord et calendrier
 - [ ] CP7 — Corbeille
@@ -13,7 +13,7 @@
 - [ ] CP10 — Build et vérification finale
 
 ## Prochaine étape
-CP4 — Patients et dossiers.
+CP5 — Notifications, tray, démarrage automatique.
 
 ## Décisions techniques
 - **Versions** : Electron 45.3.4, electron-vite 6, Vite 8, React 19, TypeScript 5.9 (pas TS 7 natif, pour la stabilité), Tailwind 4 (plugin `@tailwindcss/vite`), better-sqlite3 13.2.
@@ -38,6 +38,11 @@ CP4 — Patients et dossiers.
 
 - **UI** : kit maison dans `components/ui.tsx` (Button, Input, Modal, StatusBadge…) + `components/feedback.tsx` (toasts `useToast()` et confirmations `useConfirm()` en promesse). `lib/hooks.ts#useData` recharge automatiquement quand le main émet `data-changed`.
 - **Paramètres** : onglets Champs patient / Statuts (Sauvegarde et Général ajoutés aux CP5/CP9). Réordonnancement par flèches haut/bas. Palette de 12 couleurs douces (`lib/labels.ts`).
+
+- **Patients** : recherche instantanée côté renderer (insensible aux accents), filtre par statut actuel (+ « Sans dossier »), tri nom / dernière mise à jour. « Statut actuel » = statut du dossier ouvert le plus récent, sinon du dernier dossier. Toute modification d'un dossier met à jour `patients.updated_at`.
+- **Dossiers** : formulaire unique `EventForm` (nouveau dossier / changer le statut / modifier un statut) qui s'adapte au type du statut. Un dossier clôturé peut être rouvert en choisissant un statut non final. Les statuts de l'historique peuvent être modifiés ou supprimés (sauf le dernier restant). Autocomplétion des hôpitaux déjà saisis.
+- **Locale** : `app.commandLine.appendSwitch('lang', 'fr')` force les sélecteurs date/heure en français (jj/mm/aaaa, 24 h) quelle que soit la langue de Windows.
+- **Piège test** : sous Git Bash, préfixer `MSYS_NO_PATHCONV=1` sinon `MEDISUIVI_ROUTES="/patients"` est converti en chemin Windows.
 
 ## Lancer
 - `npm install` puis `npm run dev`.

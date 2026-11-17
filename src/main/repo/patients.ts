@@ -44,7 +44,7 @@ export function displayName(data: PatientData): string {
 }
 
 /** Validates values for active fields; returns cleaned values (strings). */
-export function validatePatientData(data: PatientData, fields: Field[] = listFields()): PatientData {
+export function validatePatientData(data: PatientData, fields: Field[] = listFields(), existing: PatientData = {}): PatientData {
   const out: PatientData = {}
   for (const f of fields) {
     const raw = cleanText(data[f.key], 300)
@@ -65,7 +65,7 @@ export function validatePatientData(data: PatientData, fields: Field[] = listFie
         out[f.key] = raw
         break
       case 'select':
-        if (!f.options.includes(raw)) fail(`Valeur « ${raw} » non autorisée pour « ${f.label} ».`)
+        if (!f.options.includes(raw) && raw !== existing[f.key]) fail(`Valeur « ${raw} » non autorisée pour « ${f.label} ».`)
         out[f.key] = raw
         break
       default:
@@ -112,7 +112,7 @@ export function createPatient(data: PatientData): Patient {
 /** Values of hidden fields are preserved: only active fields are overwritten. */
 export function updatePatient(id: number, data: PatientData): Patient {
   const existing = getPatientRow(id)
-  const clean = validatePatientData(data)
+  const clean = validatePatientData(data, listFields(), existing.data)
   assertMatriculeFree(clean, id)
   const merged = { ...existing.data, ...clean }
   getDb().prepare('UPDATE patients SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(merged), nowIso(), id)

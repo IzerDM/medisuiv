@@ -232,3 +232,14 @@ export function deleteEvent(eventId: number): void {
   })()
   dataChanged()
 }
+
+/** Hospitals already typed, most used first (for autocomplete). */
+export function listHospitalSuggestions(): string[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT hospital, COUNT(*) AS c FROM events WHERE hospital IS NOT NULL AND hospital != ''
+       GROUP BY lower(hospital) ORDER BY c DESC LIMIT 30`
+    )
+    .all() as { hospital: string }[]
+  return rows.map((r) => r.hospital)
+}

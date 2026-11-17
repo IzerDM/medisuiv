@@ -6,6 +6,9 @@ import { onDataChanged } from './events-bus'
 
 let mainWindow: BrowserWindow | null = null
 
+// Force French UI for Chromium widgets (date/time pickers show dd/mm/yyyy and 24 h).
+app.commandLine.appendSwitch('lang', 'fr')
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -106,7 +109,8 @@ function devSnapshot(win: BrowserWindow): void {
       if (routes[i] !== '=') await win.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(routes[i])}`)
       win.show()
       win.webContents.invalidate()
-      await new Promise((r) => setTimeout(r, 1500))
+      await new Promise((r) => setTimeout(r, 1200))
+      await win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
       const img = await win.webContents.capturePage()
       fs.writeFileSync(join(dir!, `snap-${i}.png`), img.toPNG())
     }
