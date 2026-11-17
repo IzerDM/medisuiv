@@ -7,6 +7,7 @@ import * as patients from './repo/patients'
 import * as episodes from './repo/episodes'
 import * as alerts from './alerts'
 import * as overview from './repo/overview'
+import * as trash from './repo/trash'
 import { getAppSettings, setAutoStart } from './app-settings'
 import { createTestAppointments } from './dev-tools'
 import { dataChanged } from './events-bus'
@@ -49,6 +50,11 @@ export const handlers: Impl = {
 
   getDashboard: () => overview.getDashboard(),
   getCalendar: (from, to) => overview.getCalendar(from, to),
+
+  listTrash: () => trash.listTrash(),
+  restoreTrash: (kind, id) => trash.restoreTrash(kind, id),
+  purgeTrash: (kind, id) => trash.purgeTrash(kind, id),
+  emptyTrash: () => trash.emptyTrash(),
 
   listMissedAlerts: () => alerts.missedAlerts(),
   markAlertSeen: (id) => {

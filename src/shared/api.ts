@@ -18,6 +18,7 @@ import type {
   AppSettings,
   DashboardData,
   CalendarItem,
+  TrashItem,
 } from './types'
 
 export interface Api {
@@ -58,6 +59,12 @@ export interface Api {
   // Tableau de bord & calendrier
   getDashboard(): Promise<DashboardData>
   getCalendar(from: string, to: string): Promise<CalendarItem[]>
+
+  // Corbeille
+  listTrash(): Promise<TrashItem[]>
+  restoreTrash(kind: TrashItem['kind'], id: number): Promise<void>
+  purgeTrash(kind: TrashItem['kind'], id: number): Promise<void>
+  emptyTrash(): Promise<number>
 
   // Alertes
   listMissedAlerts(): Promise<AlertItem[]>
@@ -103,6 +110,10 @@ export const API_CHANNELS = [
   'listHospitalSuggestions',
   'getDashboard',
   'getCalendar',
+  'listTrash',
+  'restoreTrash',
+  'purgeTrash',
+  'emptyTrash',
   'listMissedAlerts',
   'markAlertSeen',
   'markAllAlertsSeen',
