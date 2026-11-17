@@ -1,0 +1,40 @@
+{
+  "name": "medisuivi",
+  "productName": "MédiSuivi",
+  "version": "1.0.0",
+  "description": "Suivi des patients orientés vers l'hôpital (hors ligne)",
+  "main": "./out/main/index.js",
+  "author": "MédiSuivi",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "postinstall": "electron-builder install-app-deps",
+    "dist": "npm run typecheck && electron-vite build && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "date-fns": "^4.4.0",
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.3.4",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^1.74.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8"
+  }
+}
