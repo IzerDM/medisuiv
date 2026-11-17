@@ -51,9 +51,11 @@ export default function Patients(): React.JSX.Element {
         title="Patients"
         subtitle={patients ? `${patients.length} patient${patients.length > 1 ? 's' : ''} enregistré${patients.length > 1 ? 's' : ''}` : undefined}
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus className="w-5 h-5" /> Nouveau patient
-          </Button>
+          <>
+            <Button onClick={() => setCreating(true)}>
+              <Plus className="w-5 h-5" /> Nouveau patient
+            </Button>
+          </>
         }
       />
 

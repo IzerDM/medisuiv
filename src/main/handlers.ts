@@ -5,6 +5,11 @@ import * as fields from './repo/fields'
 import * as statuses from './repo/statuses'
 import * as patients from './repo/patients'
 import * as episodes from './repo/episodes'
+import * as alerts from './alerts'
+import * as overview from './repo/overview'
+import { getAppSettings, setAutoStart } from './app-settings'
+import { createTestAppointments } from './dev-tools'
+import { dataChanged } from './events-bus'
 
 export const handlers: Impl = {
   appInfo: () => ({
@@ -40,5 +45,23 @@ export const handlers: Impl = {
   addEvent: (episodeId, input) => episodes.addEvent(episodeId, input),
   updateEvent: (eventId, input) => episodes.updateEvent(eventId, input),
   deleteEvent: (eventId) => episodes.deleteEvent(eventId),
-  listHospitalSuggestions: () => episodes.listHospitalSuggestions()
+  listHospitalSuggestions: () => episodes.listHospitalSuggestions(),
+
+  getDashboard: () => overview.getDashboard(),
+  getCalendar: (from, to) => overview.getCalendar(from, to),
+
+  listMissedAlerts: () => alerts.missedAlerts(),
+  markAlertSeen: (id) => {
+    alerts.markSeen(id)
+    dataChanged()
+  },
+  markAllAlertsSeen: () => {
+    alerts.markAllSeen()
+    dataChanged()
+  },
+
+  getSettings: () => getAppSettings(),
+  setAutoStart: (enabled) => setAutoStart(enabled),
+
+  devCreateTestAppointments: () => createTestAppointments()
 }

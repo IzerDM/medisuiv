@@ -141,6 +141,40 @@ const migrations: Migration[] = [
     insStatus.run('Exempté', '#f59e0b', 5, 'exemption', 0)
     insStatus.run('Apte', '#10b981', 6, 'final', 0)
     insStatus.run('Hospitalisé', '#f43f5e', 7, 'normal', 0)
+  },
+
+  // v2 — views: the RDV / exemption that counts for each dossier is its latest one
+  // (a rescheduled RDV replaces the previous). Deleted patients/dossiers are excluded.
+  (d) => {
+    d.exec(`
+      CREATE VIEW v_appointments AS
+      SELECT ev.id AS event_id, ev.episode_id, e.patient_id, p.data AS patient_data,
+             ev.appointment_at, ev.hospital, ev.service, ev.created_at, ev.updated_at,
+             e.motif, (e.closed_at IS NOT NULL) AS episode_closed
+      FROM events ev
+      JOIN statuses s ON s.id = ev.status_id AND s.kind = 'appointment'
+      JOIN episodes e ON e.id = ev.episode_id AND e.deleted_at IS NULL
+      JOIN patients p ON p.id = e.patient_id AND p.deleted_at IS NULL
+      WHERE ev.appointment_at IS NOT NULL
+        AND ev.id = (
+          SELECT ev2.id FROM events ev2 JOIN statuses s2 ON s2.id = ev2.status_id AND s2.kind = 'appointment'
+          WHERE ev2.episode_id = ev.episode_id AND ev2.appointment_at IS NOT NULL
+          ORDER BY ev2.event_date DESC, ev2.id DESC LIMIT 1);
+
+      CREATE VIEW v_exemptions AS
+      SELECT ev.id AS event_id, ev.episode_id, e.patient_id, p.data AS patient_data,
+             ev.exemption_start, ev.exemption_end, ev.created_at, ev.updated_at,
+             e.motif, (e.closed_at IS NOT NULL) AS episode_closed
+      FROM events ev
+      JOIN statuses s ON s.id = ev.status_id AND s.kind = 'exemption'
+      JOIN episodes e ON e.id = ev.episode_id AND e.deleted_at IS NULL
+      JOIN patients p ON p.id = e.patient_id AND p.deleted_at IS NULL
+      WHERE ev.exemption_end IS NOT NULL
+        AND ev.id = (
+          SELECT ev2.id FROM events ev2 JOIN statuses s2 ON s2.id = ev2.status_id AND s2.kind = 'exemption'
+          WHERE ev2.episode_id = ev.episode_id AND ev2.exemption_end IS NOT NULL
+          ORDER BY ev2.event_date DESC, ev2.id DESC LIMIT 1);
+    `)
   }
 ]
 

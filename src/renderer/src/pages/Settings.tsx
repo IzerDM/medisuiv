@@ -1,17 +1,19 @@
-import { useState } from 'react'
 import { PageHeader } from '../components/ui'
+import { navigate } from '../lib/router'
 import FieldsManager from './settings/FieldsManager'
 import StatusesManager from './settings/StatusesManager'
+import GeneralSettings from './settings/GeneralSettings'
 
 const TABS = [
-  { id: 'fields', label: 'Champs patient' },
-  { id: 'statuses', label: 'Statuts' }
+  { id: 'champs', label: 'Champs patient' },
+  { id: 'statuts', label: 'Statuts' },
+  { id: 'general', label: 'Général' }
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
 
-export default function Settings(): React.JSX.Element {
-  const [tab, setTab] = useState<TabId>('fields')
+export default function Settings({ tab: tabParam }: { tab?: string }): React.JSX.Element {
+  const tab: TabId = (TABS.find((t) => t.id === tabParam)?.id ?? 'champs') as TabId
   return (
     <div>
       <PageHeader title="Paramètres" subtitle="Adaptez MédiSuivi à votre façon de travailler." />
@@ -19,7 +21,7 @@ export default function Settings(): React.JSX.Element {
         {TABS.map((t) => (
           <button
             key={t.id}
-            onClick={() => setTab(t.id)}
+            onClick={() => navigate(`/parametres/${t.id}`)}
             className={`px-4 py-2.5 -mb-px border-b-2 font-medium text-[15px] transition-colors ${
               tab === t.id ? 'border-sky-600 text-sky-700' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
@@ -28,8 +30,9 @@ export default function Settings(): React.JSX.Element {
           </button>
         ))}
       </div>
-      {tab === 'fields' && <FieldsManager />}
-      {tab === 'statuses' && <StatusesManager />}
+      {tab === 'champs' && <FieldsManager />}
+      {tab === 'statuts' && <StatusesManager />}
+      {tab === 'general' && <GeneralSettings />}
     </div>
   )
 }

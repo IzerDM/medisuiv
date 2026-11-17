@@ -1,15 +1,32 @@
-import { app, BrowserWindow, session } from 'electron'
+import { app, BrowserWindow, Menu, Tray, dialog, nativeImage, session } from 'electron'
 import { join } from 'path'
+import iconAsset from '../../resources/icon.png?asset'
+import trayAsset from '../../resources/tray.png?asset'
 import { registerIpc } from './ipc'
-import { closeDb } from './db'
+import { closeDb, getDb, getSetting, setSetting } from './db'
 import { onDataChanged } from './events-bus'
+import { HIDDEN_ARG, initAutoStart } from './app-settings'
+import { startScheduler, stopScheduler } from './scheduler'
+import { devSnapshot } from './dev-snapshot'
+
+const isTestRun = !app.isPackaged && !!(process.env['MEDISUIVI_SNAPSHOT'] || process.env['MEDISUIVI_EVAL'])
 
 let mainWindow: BrowserWindow | null = null
+let tray: Tray | null = null
+let isQuitting = false
+let pendingPath: string | null = null
 
 // Force French UI for Chromium widgets (date/time pickers show dd/mm/yyyy and 24 h).
 app.commandLine.appendSwitch('lang', 'fr')
+if (isTestRun) app.disableHardwareAcceleration()
+// Dev/test only: isolate data in another folder.
+if (!app.isPackaged && process.env['MEDISUIVI_USERDATA']) app.setPath('userData', process.env['MEDISUIVI_USERDATA'])
 
-function createWindow(): void {
+// Required for native notifications on Windows (must match electron-builder appId).
+// In a dev checkout there is no Start Menu shortcut with this id, so Electron's own id is used.
+app.setAppUserModelId(app.isPackaged ? 'ma.medisuivi.app' : process.execPath)
+
+function createWindow(startHidden: boolean): void {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -17,6 +34,7 @@ function createWindow(): void {
     minHeight: 680,
     show: false,
     title: 'MédiSuivi',
+    icon: iconAsset,
     backgroundColor: '#f8fafc',
     autoHideMenuBar: true,
     webPreferences: {
@@ -25,12 +43,38 @@ function createWindow(): void {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
-      backgroundThrottling: !process.env['MEDISUIVI_SNAPSHOT']
+      backgroundThrottling: !isTestRun
+    }
+  })
+  Menu.setApplicationMenu(null)
+
+  mainWindow.on('ready-to-show', () => {
+    if (!startHidden) mainWindow?.show()
+  })
+  if (isTestRun) devSnapshot(mainWindow)
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    if (pendingPath) {
+      mainWindow?.webContents.send('navigate', pendingPath)
+      pendingPath = null
     }
   })
 
-  mainWindow.on('ready-to-show', () => mainWindow?.show())
-  if (!app.isPackaged && (process.env['MEDISUIVI_SNAPSHOT'] || process.env['MEDISUIVI_EVAL'])) devSnapshot(mainWindow)
+  // Closing the window keeps MédiSuivi running in the tray (reminders keep working).
+  mainWindow.on('close', (e) => {
+    if (isQuitting) return
+    e.preventDefault()
+    mainWindow?.hide()
+    if (getSetting('tray_hint_shown') !== '1' && tray) {
+      tray.displayBalloon({
+        iconType: 'info',
+        title: 'MédiSuivi reste actif',
+        content: 'MédiSuivi continue de surveiller les rendez-vous ici. Clic droit sur l’icône puis « Quitter » pour le fermer.'
+      })
+      setSetting('tray_hint_shown', '1')
+    }
+  })
+
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   mainWindow.webContents.on('will-navigate', (e) => e.preventDefault())
 
@@ -39,6 +83,39 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+}
+
+/** Shows (and optionally navigates) the main window. */
+function showWindow(path?: string): void {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+  if (path) {
+    if (mainWindow.webContents.isLoading()) pendingPath = path
+    else mainWindow.webContents.send('navigate', path)
+  }
+}
+
+function createTray(): void {
+  const image = nativeImage.createFromPath(trayAsset).resize({ width: 16, height: 16 })
+  tray = new Tray(image)
+  tray.setToolTip('MédiSuivi')
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Ouvrir MédiSuivi', click: () => showWindow() },
+      { type: 'separator' },
+      {
+        label: 'Quitter',
+        click: () => {
+          isQuitting = true
+          app.quit()
+        }
+      }
+    ])
+  )
+  tray.on('click', () => showWindow())
+  tray.on('double-click', () => showWindow())
 }
 
 /** Hard offline guarantee: cancel every request that is not local. */
@@ -60,60 +137,50 @@ function blockNetwork(): void {
   })
 }
 
+// Only one MédiSuivi at a time: a second launch just shows the existing window.
+if (!isTestRun && !app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => showWindow())
 
+  app.whenReady().then(() => {
+    blockNetwork()
+    try {
+      getDb()
+    } catch (err) {
+      dialog.showErrorBox('MédiSuivi — base de données', `Impossible d’ouvrir la base de données.\n\n${err instanceof Error ? err.message : String(err)}`)
+      app.exit(1)
+      return
+    }
+    registerIpc()
+    initAutoStart()
 
-if (!app.isPackaged && (process.env['MEDISUIVI_SNAPSHOT'] || process.env['MEDISUIVI_EVAL'])) app.disableHardwareAcceleration()
-// Dev/test only: isolate data in another folder.
-if (!app.isPackaged && process.env['MEDISUIVI_USERDATA']) app.setPath('userData', process.env['MEDISUIVI_USERDATA'])
+    const startHidden = process.argv.includes(HIDDEN_ARG) && !isTestRun
+    createWindow(startHidden)
+    if (!isTestRun) createTray()
 
-app.whenReady().then(() => {
-  blockNetwork()
-  registerIpc()
-  createWindow()
-  // Tell the renderer to refresh whenever data changes (debounced).
-  let pending: NodeJS.Timeout | null = null
-  onDataChanged(() => {
-    if (pending) return
-    pending = setTimeout(() => {
-      pending = null
-      mainWindow?.webContents.send('data-changed')
-    }, 150)
+    // Tell the renderer to refresh whenever data changes (debounced).
+    let pending: NodeJS.Timeout | null = null
+    onDataChanged(() => {
+      if (pending) return
+      pending = setTimeout(() => {
+        pending = null
+        mainWindow?.webContents.send('data-changed')
+      }, 150)
+    })
+
+    startScheduler({ icon: iconAsset, getWindow: () => mainWindow, showWindow })
   })
+}
+
+// Keep running in the tray when the window is closed.
+app.on('window-all-closed', () => {
+  /* stay alive for reminders */
 })
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+app.on('before-quit', () => {
+  isQuitting = true
+  stopScheduler()
 })
 
 app.on('will-quit', () => closeDb())
-
-/**
- * Dev-only helper used for automated visual checks:
- * MEDISUIVI_SNAPSHOT=<dir> MEDISUIVI_ROUTES="/,/patients" captures each route to a PNG then quits.
- */
-function devSnapshot(win: BrowserWindow): void {
-  const dir = process.env['MEDISUIVI_SNAPSHOT']
-  const routes = dir ? (process.env['MEDISUIVI_ROUTES'] || '/').split(',') : []
-  win.webContents.once('did-finish-load', async () => {
-    const fs = await import('fs')
-    const evalFile = process.env['MEDISUIVI_EVAL']
-    if (evalFile) {
-      try {
-        const res = await win.webContents.executeJavaScript(fs.readFileSync(evalFile, 'utf8'))
-        console.log('EVAL RESULT ' + JSON.stringify(res, null, 1))
-      } catch (err) {
-        console.log('EVAL ERROR ' + String(err))
-      }
-    }
-    for (let i = 0; i < routes.length; i++) {
-      if (routes[i] !== '=') await win.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(routes[i])}`)
-      win.show()
-      win.webContents.invalidate()
-      await new Promise((r) => setTimeout(r, 1200))
-      await win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
-      const img = await win.webContents.capturePage()
-      fs.writeFileSync(join(dir!, `snap-${i}.png`), img.toPNG())
-    }
-    app.exit(0)
-  })
-}

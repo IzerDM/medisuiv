@@ -13,7 +13,11 @@ import type {
   PatientListItem,
   PatientDetail,
   Episode,
-  EventInput
+  EventInput,
+  AlertItem,
+  AppSettings,
+  DashboardData,
+  CalendarItem,
 } from './types'
 
 export interface Api {
@@ -50,6 +54,22 @@ export interface Api {
   updateEvent(eventId: number, input: EventInput): Promise<void>
   deleteEvent(eventId: number): Promise<void>
   listHospitalSuggestions(): Promise<string[]>
+
+  // Tableau de bord & calendrier
+  getDashboard(): Promise<DashboardData>
+  getCalendar(from: string, to: string): Promise<CalendarItem[]>
+
+  // Alertes
+  listMissedAlerts(): Promise<AlertItem[]>
+  markAlertSeen(id: number): Promise<void>
+  markAllAlertsSeen(): Promise<void>
+
+  // Réglages application
+  getSettings(): Promise<AppSettings>
+  setAutoStart(enabled: boolean): Promise<AppSettings>
+
+  // Outils de développement (refusés dans l'application installée)
+  devCreateTestAppointments(): Promise<string>
 }
 
 export type ApiChannel = keyof Api
@@ -80,7 +100,15 @@ export const API_CHANNELS = [
   'addEvent',
   'updateEvent',
   'deleteEvent',
-  'listHospitalSuggestions'
+  'listHospitalSuggestions',
+  'getDashboard',
+  'getCalendar',
+  'listMissedAlerts',
+  'markAlertSeen',
+  'markAllAlertsSeen',
+  'getSettings',
+  'setAutoStart',
+  'devCreateTestAppointments'
 ] as const satisfies readonly ApiChannel[]
 
 // Compile-time check: every Api method is listed in API_CHANNELS.

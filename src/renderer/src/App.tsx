@@ -1,6 +1,7 @@
 import Sidebar from './components/Sidebar'
 import { FeedbackProvider } from './components/feedback'
-import { useRoute } from './lib/router'
+import { useEffect } from 'react'
+import { navigate, useRoute } from './lib/router'
 import Dashboard from './pages/Dashboard'
 import Patients from './pages/Patients'
 import PatientPage from './pages/PatientPage'
@@ -14,12 +15,14 @@ function Page({ path }: { path: string }): React.JSX.Element {
   if (path.startsWith('/patients')) return <Patients />
   if (path.startsWith('/calendrier')) return <Calendar />
   if (path.startsWith('/corbeille')) return <Trash />
-  if (path.startsWith('/parametres')) return <Settings />
+  if (path.startsWith('/parametres')) return <Settings tab={path.split('/')[2]} />
   return <Dashboard />
 }
 
 export default function App(): React.JSX.Element {
   const path = useRoute()
+  // Notification clicks (main process) open the right screen.
+  useEffect(() => window.apiEvents.onNavigate((p) => navigate(p)), [])
   return (
     <FeedbackProvider>
     <div className="flex h-full">
