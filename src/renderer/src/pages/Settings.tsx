@@ -3,10 +3,12 @@ import { navigate } from '../lib/router'
 import FieldsManager from './settings/FieldsManager'
 import StatusesManager from './settings/StatusesManager'
 import GeneralSettings from './settings/GeneralSettings'
+import ExcelTools from './settings/ExcelTools'
 
 const TABS = [
   { id: 'champs', label: 'Champs patient' },
   { id: 'statuts', label: 'Statuts' },
+  { id: 'excel', label: 'Excel' },
   { id: 'general', label: 'Général' }
 ] as const
 
@@ -32,6 +34,7 @@ export default function Settings({ tab: tabParam }: { tab?: string }): React.JSX
       </div>
       {tab === 'champs' && <FieldsManager />}
       {tab === 'statuts' && <StatusesManager />}
+      {tab === 'excel' && <ExcelTools />}
       {tab === 'general' && <GeneralSettings />}
     </div>
   )

@@ -8,6 +8,7 @@ import * as episodes from './repo/episodes'
 import * as alerts from './alerts'
 import * as overview from './repo/overview'
 import * as trash from './repo/trash'
+import * as excel from './excel'
 import { getAppSettings, setAutoStart } from './app-settings'
 import { createTestAppointments } from './dev-tools'
 import { dataChanged } from './events-bus'
@@ -55,6 +56,10 @@ export const handlers: Impl = {
   restoreTrash: (kind, id) => trash.restoreTrash(kind, id),
   purgeTrash: (kind, id) => trash.purgeTrash(kind, id),
   emptyTrash: () => trash.emptyTrash(),
+
+  exportExcel: (req) => excel.exportExcel(req),
+  pickImportFile: () => excel.pickImportFile(),
+  runImport: (filePath, mapping) => excel.runImport(filePath, mapping),
 
   listMissedAlerts: () => alerts.missedAlerts(),
   markAlertSeen: (id) => {

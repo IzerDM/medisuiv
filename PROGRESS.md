@@ -5,15 +5,15 @@
 - [x] CP2 — Base de données
 - [x] CP3 — Paramètres (champs et statuts)
 - [x] CP4 — Patients et dossiers
-- [ ] CP5 — Notifications, tray, démarrage auto
-- [ ] CP6 — Tableau de bord et calendrier
-- [ ] CP7 — Corbeille
-- [ ] CP8 — Excel export/import
+- [x] CP5 — Notifications, tray, démarrage auto
+- [x] CP6 — Tableau de bord et calendrier
+- [x] CP7 — Corbeille
+- [x] CP8 — Excel export/import
 - [ ] CP9 — Sauvegarde et restauration
 - [ ] CP10 — Build et vérification finale
 
 ## Prochaine étape
-CP5 — Notifications, tray, démarrage automatique.
+CP9 — Sauvegarde et restauration.
 
 ## Décisions techniques
 - **Versions** : Electron 45.3.4, electron-vite 6, Vite 8, React 19, TypeScript 5.9 (pas TS 7 natif, pour la stabilité), Tailwind 4 (plugin `@tailwindcss/vite`), better-sqlite3 13.2.
@@ -43,6 +43,23 @@ CP5 — Notifications, tray, démarrage automatique.
 - **Dossiers** : formulaire unique `EventForm` (nouveau dossier / changer le statut / modifier un statut) qui s'adapte au type du statut. Un dossier clôturé peut être rouvert en choisissant un statut non final. Les statuts de l'historique peuvent être modifiés ou supprimés (sauf le dernier restant). Autocomplétion des hôpitaux déjà saisis.
 - **Locale** : `app.commandLine.appendSwitch('lang', 'fr')` force les sélecteurs date/heure en français (jj/mm/aaaa, 24 h) quelle que soit la langue de Windows.
 - **Piège test** : sous Git Bash, préfixer `MSYS_NO_PATHCONV=1` sinon `MEDISUIVI_ROUTES="/patients"` est converti en chemin Windows.
+
+- **Commits** : CP5 et CP6 ont été développés ensemble et sont dans un seul commit (« Checkpoints 5 & 6 »).
+- **Alertes (CP5)** — `src/main/alerts.ts` + `scheduler.ts` :
+  - Vues SQL (migration v2) `v_appointments` / `v_exemptions` : pour chaque dossier non supprimé (patient non supprimé), seul le **dernier** RDV / la dernière exemption compte (un RDV reprogrammé remplace l'ancien).
+  - `syncAlerts()` réconcilie la table `alerts` avec ce qui devrait exister pour les dossiers **ouverts** : création, remise à zéro si la date change (RDV modifié ⇒ nouvelle notification), suppression si le dossier/patient est supprimé, clôturé ou le RDV remplacé. Restaurer depuis la corbeille recrée les alertes.
+  - Une alerte dont l'échéance est antérieure à la saisie de l'information n'est pas créée (RDV saisi 30 h avant ⇒ pas de rappel « 48 h »). Aucune nouvelle alerte créée avec plus de 7 jours de retard.
+  - Planificateur : au démarrage, toutes les 60 s, à la sortie de veille / déverrouillage, et 300 ms après toute modification. Alerte affichée à l'heure ⇒ notification individuelle ; échue avant le démarrage de l'app ou affichée avec plus de 15 min de retard ⇒ marquée « manquée » (colonne `missed`) + notification groupée « N alertes manquées » (ou détaillée s'il n'y en a qu'une).
+  - Clic sur une notification ⇒ ouvre la fenêtre sur le patient (événement `navigate`) et marque l'alerte vue.
+  - `app.setAppUserModelId('ma.medisuivi.app')` dans l'app installée (doit correspondre à `appId` d'electron-builder) ; en dev, `process.execPath` pour que les notifications s'affichent sans raccourci.
+- **Tray / démarrage** : fermer la fenêtre la masque (bulle d'info la 1re fois). Menu : Ouvrir MédiSuivi / Quitter. `requestSingleInstanceLock`. Démarrage Windows avec `--hidden` (fenêtre non affichée) ; activé par défaut au 1er lancement ; jamais enregistré depuis le mode dev.
+- **Icônes** : générées sans dépendance par `node scripts/make-icons.mjs` (`resources/icon.png`, `resources/tray.png`, `build/icon.ico`).
+- **Bouton de test (dev)** : Paramètres › Général › « Créer un RDV de test » (RDV à +48 h 2 min et +24 h 2 min ⇒ 2 notifications en 1–2 min). Refusé dans l'app installée. Vérifié : chemin « à l'heure » (2 notifications) et chemin « manquée » (app fermée pendant l'échéance ⇒ 2 alertes manquées au redémarrage).
+- **Tableau de bord (CP6)** : « Patients actifs » = patients avec au moins un dossier ouvert. RDV à venir = 7 prochains jours (dès le début de la journée). Rappel de sauvegarde si aucune sauvegarde ou > 7 jours (seulement s'il y a des patients).
+- **Calendrier** : grille mensuelle maison (lundi en premier), RDV en indigo, fins d'exemption en ambre ; inclut les dossiers clôturés. Onglets Paramètres pilotés par l'URL (`/parametres/champs|statuts|excel|sauvegarde|general`).
+- **Corbeille (CP7)** : un patient supprimé emporte ses dossiers (ils réapparaissent avec lui) ; un dossier supprimé seul apparaît comme « Dossier ». Restaurer un patient dont le matricule a été réattribué est refusé avec un message clair. Suppression définitive = cascade SQL (dossiers, historique, alertes). Bouton « Vider la corbeille ».
+- **Excel (CP8)** : onglet Paramètres › Excel (+ raccourci depuis Patients). Export : en-tête stylé, colonnes auto, ligne figée, filtre auto, vraies dates Excel (`dd/mm/yyyy`). RDV filtrés sur la période ; exemptions qui chevauchent la période. Import : 1re feuille non vide, 1re ligne = titres, association auto par nom (sans accents/casse), aperçu 10 lignes, dates acceptées en `jj/mm/aaaa`, `aaaa-mm-jj`, date Excel ou numéro de série ; listes de choix insensibles à la casse ; doublons de matricule (base + fichier) ignorés ; lignes invalides listées. Tout l'import est dans une transaction.
+- **Test (dev)** : `MEDISUIVI_EXPORT_DIR` écrit les exports sans boîte de dialogue ; `MEDISUIVI_HOLD=<ms>` garde l'app ouverte après le script d'évaluation.
 
 ## Lancer
 - `npm install` puis `npm run dev`.

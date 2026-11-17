@@ -19,6 +19,10 @@ import type {
   DashboardData,
   CalendarItem,
   TrashItem,
+  ExportRequest,
+  ImportPreview,
+  ImportMapping,
+  ImportSummary
 } from './types'
 
 export interface Api {
@@ -65,6 +69,11 @@ export interface Api {
   restoreTrash(kind: TrashItem['kind'], id: number): Promise<void>
   purgeTrash(kind: TrashItem['kind'], id: number): Promise<void>
   emptyTrash(): Promise<number>
+
+  // Excel
+  exportExcel(req: ExportRequest): Promise<{ saved: boolean; path?: string; count: number }>
+  pickImportFile(): Promise<ImportPreview | null>
+  runImport(filePath: string, mapping: ImportMapping): Promise<ImportSummary>
 
   // Alertes
   listMissedAlerts(): Promise<AlertItem[]>
@@ -114,6 +123,9 @@ export const API_CHANNELS = [
   'restoreTrash',
   'purgeTrash',
   'emptyTrash',
+  'exportExcel',
+  'pickImportFile',
+  'runImport',
   'listMissedAlerts',
   'markAlertSeen',
   'markAllAlertsSeen',

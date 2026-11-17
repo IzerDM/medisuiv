@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Search, Users, X } from 'lucide-react'
+import { Plus, Search, Users, X, FileSpreadsheet } from 'lucide-react'
 import type { PatientListItem } from '@shared/types'
 import { Button, Card, EmptyState, Input, PageHeader, Select, Spinner, StatusBadge } from '../components/ui'
 import PatientForm from '../components/PatientForm'
@@ -52,6 +52,9 @@ export default function Patients(): React.JSX.Element {
         subtitle={patients ? `${patients.length} patient${patients.length > 1 ? 's' : ''} enregistré${patients.length > 1 ? 's' : ''}` : undefined}
         actions={
           <>
+            <Button variant="secondary" onClick={() => navigate('/parametres/excel')}>
+              <FileSpreadsheet className="w-5 h-5" /> Import / export Excel
+            </Button>
             <Button onClick={() => setCreating(true)}>
               <Plus className="w-5 h-5" /> Nouveau patient
             </Button>
