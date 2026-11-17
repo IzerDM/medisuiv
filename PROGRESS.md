@@ -9,11 +9,11 @@
 - [x] CP6 — Tableau de bord et calendrier
 - [x] CP7 — Corbeille
 - [x] CP8 — Excel export/import
-- [ ] CP9 — Sauvegarde et restauration
+- [x] CP9 — Sauvegarde et restauration
 - [ ] CP10 — Build et vérification finale
 
 ## Prochaine étape
-CP9 — Sauvegarde et restauration.
+CP10 — Build (electron-builder NSIS), vérification hors ligne, GUIDE.md, README.md.
 
 ## Décisions techniques
 - **Versions** : Electron 45.3.4, electron-vite 6, Vite 8, React 19, TypeScript 5.9 (pas TS 7 natif, pour la stabilité), Tailwind 4 (plugin `@tailwindcss/vite`), better-sqlite3 13.2.
@@ -60,6 +60,9 @@ CP9 — Sauvegarde et restauration.
 - **Corbeille (CP7)** : un patient supprimé emporte ses dossiers (ils réapparaissent avec lui) ; un dossier supprimé seul apparaît comme « Dossier ». Restaurer un patient dont le matricule a été réattribué est refusé avec un message clair. Suppression définitive = cascade SQL (dossiers, historique, alertes). Bouton « Vider la corbeille ».
 - **Excel (CP8)** : onglet Paramètres › Excel (+ raccourci depuis Patients). Export : en-tête stylé, colonnes auto, ligne figée, filtre auto, vraies dates Excel (`dd/mm/yyyy`). RDV filtrés sur la période ; exemptions qui chevauchent la période. Import : 1re feuille non vide, 1re ligne = titres, association auto par nom (sans accents/casse), aperçu 10 lignes, dates acceptées en `jj/mm/aaaa`, `aaaa-mm-jj`, date Excel ou numéro de série ; listes de choix insensibles à la casse ; doublons de matricule (base + fichier) ignorés ; lignes invalides listées. Tout l'import est dans une transaction.
 - **Test (dev)** : `MEDISUIVI_EXPORT_DIR` écrit les exports sans boîte de dialogue ; `MEDISUIVI_HOLD=<ms>` garde l'app ouverte après le script d'évaluation.
+
+- **Sauvegarde (CP9)** — `src/main/backup.ts` : API `backup()` de better-sqlite3 vers `medisuivi-backup-YYYY-MM-DD-HHmm.db` (suffixe `-2`… si le nom existe), puis la copie est passée en `journal_mode=DELETE` (fichier unique, sans -wal/-shm) et vérifiée (`quick_check`). Dernier dossier mémorisé. Messages clairs si clé retirée / protégée / pleine.
+- **Restauration** : le fichier est vérifié (table `settings`, `schema_version` ≤ version de l'app, `quick_check`) et son contenu affiché (patients, dossiers, date) avant confirmation. Copie de sécurité automatique dans `userData/sauvegardes-auto/avant-restauration-….db` (10 dernières conservées), fermeture de la base, remplacement, réouverture + migrations ; en cas d'échec, retour automatique à la copie de sécurité. Les réglages propres au PC (démarrage auto, dossier/date de dernière sauvegarde) sont conservés. La fenêtre se recharge ensuite.
 
 ## Lancer
 - `npm install` puis `npm run dev`.

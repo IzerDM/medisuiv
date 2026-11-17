@@ -213,3 +213,11 @@ export interface ImportSummary {
   invalid: number
   messages: string[]
 }
+
+export interface BackupFileInfo {
+  filePath: string
+  fileName: string
+  patients: number
+  dossiers: number
+  modifiedAt: string
+}

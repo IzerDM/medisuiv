@@ -22,7 +22,8 @@ import type {
   ExportRequest,
   ImportPreview,
   ImportMapping,
-  ImportSummary
+  ImportSummary,
+  BackupFileInfo
 } from './types'
 
 export interface Api {
@@ -75,6 +76,12 @@ export interface Api {
   pickImportFile(): Promise<ImportPreview | null>
   runImport(filePath: string, mapping: ImportMapping): Promise<ImportSummary>
 
+  // Sauvegarde
+  backupNow(): Promise<{ saved: boolean; path?: string; lastBackupAt?: string }>
+  pickBackupFile(): Promise<BackupFileInfo | null>
+  restoreBackup(filePath: string): Promise<{ safetyPath: string }>
+  openBackupFolder(which: 'backup' | 'safety'): Promise<void>
+
   // Alertes
   listMissedAlerts(): Promise<AlertItem[]>
   markAlertSeen(id: number): Promise<void>
@@ -126,6 +133,10 @@ export const API_CHANNELS = [
   'exportExcel',
   'pickImportFile',
   'runImport',
+  'backupNow',
+  'pickBackupFile',
+  'restoreBackup',
+  'openBackupFolder',
   'listMissedAlerts',
   'markAlertSeen',
   'markAllAlertsSeen',

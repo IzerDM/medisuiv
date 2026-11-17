@@ -9,6 +9,7 @@ import * as alerts from './alerts'
 import * as overview from './repo/overview'
 import * as trash from './repo/trash'
 import * as excel from './excel'
+import * as backup from './backup'
 import { getAppSettings, setAutoStart } from './app-settings'
 import { createTestAppointments } from './dev-tools'
 import { dataChanged } from './events-bus'
@@ -60,6 +61,11 @@ export const handlers: Impl = {
   exportExcel: (req) => excel.exportExcel(req),
   pickImportFile: () => excel.pickImportFile(),
   runImport: (filePath, mapping) => excel.runImport(filePath, mapping),
+
+  backupNow: () => backup.backupNow(),
+  pickBackupFile: () => backup.pickBackupFile(),
+  restoreBackup: (filePath) => backup.restoreBackup(filePath),
+  openBackupFolder: (which) => backup.openBackupFolder(which),
 
   listMissedAlerts: () => alerts.missedAlerts(),
   markAlertSeen: (id) => {
