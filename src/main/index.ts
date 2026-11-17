@@ -25,7 +25,7 @@ function createWindow(): void {
   })
 
   mainWindow.on('ready-to-show', () => mainWindow?.show())
-  if (!app.isPackaged && process.env['MEDISUIVI_SNAPSHOT']) devSnapshot(mainWindow)
+  if (!app.isPackaged && (process.env['MEDISUIVI_SNAPSHOT'] || process.env['MEDISUIVI_EVAL'])) devSnapshot(mainWindow)
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   mainWindow.webContents.on('will-navigate', (e) => e.preventDefault())
 
@@ -57,7 +57,7 @@ function blockNetwork(): void {
 
 
 
-if (!app.isPackaged && process.env['MEDISUIVI_SNAPSHOT']) app.disableHardwareAcceleration()
+if (!app.isPackaged && (process.env['MEDISUIVI_SNAPSHOT'] || process.env['MEDISUIVI_EVAL'])) app.disableHardwareAcceleration()
 // Dev/test only: isolate data in another folder.
 if (!app.isPackaged && process.env['MEDISUIVI_USERDATA']) app.setPath('userData', process.env['MEDISUIVI_USERDATA'])
 
@@ -78,15 +78,24 @@ app.on('will-quit', () => closeDb())
  * MEDISUIVI_SNAPSHOT=<dir> MEDISUIVI_ROUTES="/,/patients" captures each route to a PNG then quits.
  */
 function devSnapshot(win: BrowserWindow): void {
-  const dir = process.env['MEDISUIVI_SNAPSHOT']!
-  const routes = (process.env['MEDISUIVI_ROUTES'] || '/').split(',')
+  const dir = process.env['MEDISUIVI_SNAPSHOT']
+  const routes = dir ? (process.env['MEDISUIVI_ROUTES'] || '/').split(',') : []
   win.webContents.once('did-finish-load', async () => {
     const fs = await import('fs')
+    const evalFile = process.env['MEDISUIVI_EVAL']
+    if (evalFile) {
+      try {
+        const res = await win.webContents.executeJavaScript(fs.readFileSync(evalFile, 'utf8'))
+        console.log('EVAL RESULT ' + JSON.stringify(res, null, 1))
+      } catch (err) {
+        console.log('EVAL ERROR ' + String(err))
+      }
+    }
     for (let i = 0; i < routes.length; i++) {
       await win.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(routes[i])}`)
       await new Promise((r) => setTimeout(r, 1500))
       const img = await win.webContents.capturePage()
-      fs.writeFileSync(join(dir, `snap-${i}.png`), img.toPNG())
+      fs.writeFileSync(join(dir!, `snap-${i}.png`), img.toPNG())
     }
     app.exit(0)
   })

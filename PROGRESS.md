@@ -2,7 +2,7 @@
 
 ## État des checkpoints
 - [x] CP1 — Mise en place du projet
-- [ ] CP2 — Base de données
+- [x] CP2 — Base de données
 - [ ] CP3 — Paramètres (champs et statuts)
 - [ ] CP4 — Patients et dossiers
 - [ ] CP5 — Notifications, tray, démarrage auto
@@ -13,7 +13,7 @@
 - [ ] CP10 — Build et vérification finale
 
 ## Prochaine étape
-CP2 — Base de données.
+CP3 — Paramètres (gestion des champs et statuts).
 
 ## Décisions techniques
 - **Versions** : Electron 45.3.4, electron-vite 6, Vite 8, React 19, TypeScript 5.9 (pas TS 7 natif, pour la stabilité), Tailwind 4 (plugin `@tailwindcss/vite`), better-sqlite3 13.2.
@@ -25,6 +25,16 @@ CP2 — Base de données.
 - **Police** : Inter (woff2 latin + latin-ext, 400/500/600/700) copiée dans `src/renderer/src/assets/fonts`.
 - **Routage** : mini routeur par hash (`src/renderer/src/lib/router.ts`), compatible `file://`.
 - **Outil de test (dev uniquement)** : `MEDISUIVI_USERDATA=<dossier>` isole les données ; `MEDISUIVI_SNAPSHOT=<dossier> MEDISUIVI_ROUTES="/,/patients"` capture chaque page en PNG puis quitte. Ignoré dans l'app packagée.
+
+- **Base** (`src/main/db.ts`) : `userData/medisuivi.db`, WAL, `foreign_keys=ON`. Migrations = tableau de fonctions ; `settings.schema_version` = nombre de migrations appliquées. Ne jamais modifier une migration publiée, en ajouter une. Une base plus récente que l'app est refusée avec un message clair.
+- **Conventions de dates** : dates `YYYY-MM-DD` (locales), RDV `YYYY-MM-DDTHH:mm` (local), horodatages techniques ISO UTC, alertes en millisecondes epoch.
+- **Champs** : la `key` est générée à la création (slug du libellé) et ne change jamais au renommage. Nom/Prénom `locked` : renommables, toujours obligatoires, type texte, non masquables. Masquer un champ conserve les données ; la mise à jour d'un patient ne réécrit que les champs actifs.
+- **Matricule** : unicité (insensible à la casse et aux espaces) parmi les patients non supprimés, vérifiée dans le main (erreur) et signalée dans le formulaire (avertissement en direct).
+- **Statuts** : « Consulté » est `locked` (statut par défaut d'un nouveau dossier : non masquable, type figé). Suppression définitive refusée si utilisé (seulement masquable). Statut masqué = non proposé pour un nouveau changement mais conservé dans l'historique.
+- **Dossiers** : le statut courant = dernier événement (date puis id). Le dossier est fermé si le dernier événement est de type `final` (et rouvert si on ajoute ensuite un statut non final). Tables `events` avec `updated_at` en plus (utile pour recalculer les alertes).
+- **Alertes** : colonne `missed` ajoutée (alerte arrivée à échéance pendant que l'app était fermée).
+- **Bus interne** `src/main/events-bus.ts` : chaque mutation appelle `dataChanged()` (recalcul des alertes + rafraîchissement de l'UI au CP5).
+- **Test (dev)** : `MEDISUIVI_EVAL=<fichier.js>` exécute un script dans le renderer et affiche le résultat JSON.
 
 ## Lancer
 - `npm install` puis `npm run dev`.
