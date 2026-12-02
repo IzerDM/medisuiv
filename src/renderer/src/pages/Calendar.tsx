@@ -53,10 +53,10 @@ export default function Calendar(): React.JSX.Element {
             >
               Aujourd’hui
             </Button>
-            <IconButton title="Mois précédent" onClick={() => setMonth((m) => addMonths(m, -1))} className="border border-slate-300 bg-white w-11 h-11 rounded-xl">
+            <IconButton title="Mois précédent" onClick={() => setMonth((m) => addMonths(m, -1))} className="glass-card w-11 h-11 rounded-xl">
               <ChevronLeft className="w-5 h-5" />
             </IconButton>
-            <IconButton title="Mois suivant" onClick={() => setMonth((m) => addMonths(m, 1))} className="border border-slate-300 bg-white w-11 h-11 rounded-xl">
+            <IconButton title="Mois suivant" onClick={() => setMonth((m) => addMonths(m, 1))} className="glass-card w-11 h-11 rounded-xl">
               <ChevronRight className="w-5 h-5" />
             </IconButton>
           </div>
@@ -64,7 +64,7 @@ export default function Calendar(): React.JSX.Element {
       />
 
       <Card className="overflow-hidden mb-6">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-900/[0.06] dark:border-white/[0.07]">
           <h2 className="text-lg font-semibold capitalize text-slate-800">{title}</h2>
           <div className="flex items-center gap-4 text-sm text-slate-500">
             <span className="flex items-center gap-1.5">
@@ -75,7 +75,7 @@ export default function Calendar(): React.JSX.Element {
             </span>
           </div>
         </div>
-        <div className="grid grid-cols-7 border-b border-slate-100 bg-slate-50/60">
+        <div className="grid grid-cols-7 border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-slate-50/60">
           {WEEKDAYS.map((w) => (
             <div key={w} className="px-3 py-2 text-sm font-medium text-slate-500">
               {w}
@@ -93,8 +93,8 @@ export default function Calendar(): React.JSX.Element {
               <button
                 key={key}
                 onClick={() => setSelected(key)}
-                className={`relative flex flex-col items-stretch justify-start text-left min-h-[96px] p-2 border-b border-r border-slate-100 [&:nth-child(7n)]:border-r-0 transition-colors ${
-                  isSel ? 'bg-sky-50 ring-2 ring-inset ring-sky-400' : inMonth ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/60 hover:bg-slate-100/60'
+                className={`relative flex flex-col items-stretch justify-start text-left min-h-[96px] p-2 border-b border-r border-slate-900/[0.06] dark:border-white/[0.07] [&:nth-child(7n)]:border-r-0 transition-colors ${
+                  isSel ? 'bg-sky-50 ring-2 ring-inset ring-sky-400' : inMonth ? 'bg-surface/55 hover:bg-surface' : 'bg-slate-50/60 hover:bg-slate-100/60'
                 }`}
               >
                 <span
@@ -126,11 +126,11 @@ export default function Calendar(): React.JSX.Element {
         {selectedItems.length === 0 ? (
           <EmptyState text="Rien de prévu ce jour-là." />
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
             {selectedItems.map((it) => (
               <li
                 key={`${it.kind}-${it.event_id}`}
-                className="flex items-center gap-4 px-5 py-3.5 hover:bg-sky-50/40 cursor-pointer"
+                className="flex items-center gap-4 px-5 py-3.5 hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                 onClick={() => navigate(`/patients/${it.patient_id}`)}
               >
                 <div

@@ -19,17 +19,26 @@ function Page({ path }: { path: string }): React.JSX.Element {
   return <Dashboard />
 }
 
+/** Replays the entrance animation when the screen changes (not when a settings tab changes). */
+function revealKey(path: string): string {
+  const m = /^\/patients\/(\d+)/.exec(path)
+  return m ? `p${m[1]}` : path.split('/')[1] || 'home'
+}
+
 export default function App(): React.JSX.Element {
   const path = useRoute()
   // Notification clicks (main process) open the right screen.
   useEffect(() => window.apiEvents.onNavigate((p) => navigate(p)), [])
   return (
     <FeedbackProvider>
+    <div className="aurora" aria-hidden="true" />
     <div className="flex h-full">
       <Sidebar path={path} />
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-6xl mx-auto px-8 py-8">
-          <Page path={path} />
+      <main className="flex-1 overflow-y-auto p-3">
+        <div className="glass-stage min-h-full rounded-[34px]">
+          <div key={revealKey(path)} className="page-reveal max-w-6xl mx-auto px-8 py-8">
+            <Page path={path} />
+          </div>
         </div>
       </main>
     </div>

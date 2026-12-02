@@ -56,7 +56,7 @@ export default function FieldsManager(): React.JSX.Element {
           <Spinner />
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
           {fields.map((f, i) => (
             <li key={f.id} className={`flex items-center gap-4 px-5 py-3 ${f.active ? '' : 'bg-slate-50/70'}`}>
               <div className="flex flex-col">

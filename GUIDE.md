@@ -107,3 +107,4 @@ MédiSuivi se souvient du dossier choisi. Un bandeau orange sur le Tableau de bo
 - **Paramètres → Champs patient** : ajoutez des informations à demander (ex. : « Unité », « Date de naissance »). Retirer un champ ne supprime aucune donnée.
 - **Paramètres → Statuts** : renommez, recolorez ou ajoutez des étapes du parcours.
 - **Paramètres → Général** : activer / désactiver le lancement au démarrage de Windows.
+- **Thème sombre / clair** : bouton en bas du menu de gauche. Le choix est mémorisé sur cet ordinateur.

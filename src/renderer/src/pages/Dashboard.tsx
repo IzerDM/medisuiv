@@ -3,6 +3,7 @@ import type { AlertItem, AppointmentItem, ExemptionItem } from '@shared/types'
 import { Button, Card, CardHeader, EmptyState, PageHeader, Spinner } from '../components/ui'
 import { useToast } from '../components/feedback'
 import { useData } from '../lib/hooks'
+import { CountUp } from '../lib/motion'
 import { navigate } from '../lib/router'
 import { daysUntil, fmtDate, fmtDateTime, fmtStamp, parseLocal, patientName, patientSub, relativeDay } from '../lib/format'
 import { format } from 'date-fns'
@@ -26,7 +27,7 @@ export default function Dashboard(): React.JSX.Element {
       <PageHeader title="Tableau de bord" subtitle={today.charAt(0).toUpperCase() + today.slice(1)} />
 
       {data.backupOverdue && (
-        <div className="mb-6 flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
+        <div className="mb-6 flex items-center gap-4 rounded-3xl border border-amber-200 bg-amber-50 backdrop-blur-xl px-5 py-4 shadow-[inset_0_1px_1px_var(--el)]">
           <HardDriveDownload className="w-6 h-6 text-amber-600 shrink-0" />
           <div className="flex-1 text-amber-900">
             {data.lastBackupAt ? (
@@ -68,7 +69,7 @@ export default function Dashboard(): React.JSX.Element {
               )
             }
           />
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
             {data.missed.map((a) => (
               <MissedRow key={a.id} a={a} />
             ))}
@@ -76,7 +77,7 @@ export default function Dashboard(): React.JSX.Element {
         </Card>
       )}
 
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="stagger grid grid-cols-4 gap-4 mb-6">
         <Stat icon={<Users className="w-5 h-5" />} label="Patients actifs" value={data.stats.activePatients} hint="avec un dossier ouvert" tone="sky" onClick={() => navigate('/patients')} />
         <Stat icon={<CalendarDays className="w-5 h-5" />} label="RDV aujourd’hui" value={data.stats.rdvToday} tone={data.stats.rdvToday ? 'rose' : 'slate'} />
         <Stat icon={<CalendarClock className="w-5 h-5" />} label="RDV dans les 48 h" value={data.stats.rdv48h} tone={data.stats.rdv48h ? 'amber' : 'slate'} />
@@ -89,7 +90,7 @@ export default function Dashboard(): React.JSX.Element {
           {data.upcoming.length === 0 ? (
             <EmptyState text="Aucun rendez-vous cette semaine." />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
               {data.upcoming.map((r) => (
                 <AppointmentRow key={r.event_id} r={r} />
               ))}
@@ -101,7 +102,7 @@ export default function Dashboard(): React.JSX.Element {
           {data.exemptions.length === 0 ? (
             <EmptyState text="Aucune exemption en cours." />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
               {data.exemptions.map((x) => (
                 <ExemptionRow key={x.event_id} x={x} />
               ))}
@@ -114,11 +115,11 @@ export default function Dashboard(): React.JSX.Element {
 }
 
 const tones = {
-  sky: 'bg-sky-50 text-sky-600',
-  rose: 'bg-rose-50 text-rose-600',
-  amber: 'bg-amber-50 text-amber-600',
-  teal: 'bg-teal-50 text-teal-600',
-  slate: 'bg-slate-100 text-slate-500'
+  sky: 'from-sky-400 to-sky-600 [--gloss-shadow:rgb(2_132_199/0.8)]',
+  rose: 'from-rose-400 to-rose-600 [--gloss-shadow:rgb(225_29_72/0.8)]',
+  amber: 'from-amber-400 to-amber-500 [--gloss-shadow:rgb(217_119_6/0.8)]',
+  teal: 'from-teal-400 to-teal-600 [--gloss-shadow:rgb(13_148_136/0.8)]',
+  slate: 'from-slate-400 to-slate-500 [--gloss-shadow:rgb(71_85_105/0.6)] dark:from-[#5b6b82] dark:to-[#46546a]'
 }
 
 function Stat({
@@ -137,10 +138,12 @@ function Stat({
   onClick?: () => void
 }): React.JSX.Element {
   return (
-    <Card className={`p-5 ${onClick ? 'cursor-pointer hover:border-sky-300 transition-colors' : ''}`}>
-      <div onClick={onClick}>
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${tones[tone]}`}>{icon}</div>
-        <div className="mt-4 text-3xl font-semibold tabular-nums text-slate-900">{value}</div>
+    <Card tilt={6} onClick={onClick} className={`p-5 ${onClick ? 'cursor-pointer' : ''}`}>
+      <div>
+        <div className={`gloss w-10 h-10 rounded-xl flex items-center justify-center text-white bg-gradient-to-br ${tones[tone]}`}>{icon}</div>
+        <div className="mt-4 text-[34px] leading-none font-bold tracking-[-0.03em] tabular-nums text-slate-900">
+          <CountUp value={value} />
+        </div>
         <div className="text-slate-600 mt-0.5">{label}</div>
         {hint && <div className="text-xs text-slate-400 mt-0.5">{hint}</div>}
       </div>
@@ -156,9 +159,9 @@ function AppointmentRow({ r }: { r: AppointmentItem }): React.JSX.Element {
   const soon = !urgent && ms <= 48 * 3600_000
   const sub = patientSub(r.patient_data)
   return (
-    <li className="flex items-center gap-4 px-5 py-3.5 hover:bg-sky-50/40 cursor-pointer" onClick={() => navigate(`/patients/${r.patient_id}`)}>
+    <li className="flex items-center gap-4 px-5 py-3.5 hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors cursor-pointer" onClick={() => navigate(`/patients/${r.patient_id}`)}>
       <div
-        className={`w-16 shrink-0 text-center rounded-xl py-1.5 ${urgent ? 'bg-rose-50 text-rose-700' : soon ? 'bg-amber-50 text-amber-700' : 'bg-slate-50 text-slate-600'}`}
+        className={`w-16 shrink-0 text-center rounded-2xl py-1.5 shadow-[inset_0_0_0_1px_var(--rim)] ${urgent ? 'bg-rose-50 text-rose-700' : soon ? 'bg-amber-50 text-amber-700' : 'bg-white/50 dark:bg-white/[0.05] text-slate-600'}`}
       >
         <div className="text-xs uppercase font-medium">{format(at, 'EEE', { locale: fr })}</div>
         <div className="text-lg font-semibold leading-tight tabular-nums">{r.appointment_at.slice(8, 10)}</div>
@@ -192,7 +195,7 @@ function ExemptionRow({ x }: { x: ExemptionItem }): React.JSX.Element {
   const highlight = d <= 1
   return (
     <li
-      className={`flex items-center gap-3 px-5 py-3.5 cursor-pointer ${highlight ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-sky-50/40'}`}
+      className={`flex items-center gap-3 px-5 py-3.5 cursor-pointer ${highlight ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors'}`}
       onClick={() => navigate(`/patients/${x.patient_id}`)}
     >
       <div className="flex-1 min-w-0">

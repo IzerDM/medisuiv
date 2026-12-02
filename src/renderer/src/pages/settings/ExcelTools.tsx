@@ -48,7 +48,7 @@ function ExportCard(): React.JSX.Element {
   return (
     <Card>
       <CardHeader title="Exporter vers Excel" icon={<FileDown className="w-5 h-5" />} subtitle="Choisissez ensuite où enregistrer le fichier." />
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
         <div className="flex items-center gap-4 px-5 py-4">
           <Users className="w-5 h-5 text-sky-600" />
           <div className="flex-1">
@@ -266,7 +266,7 @@ function ImportCard(): React.JSX.Element {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
                   {preview.rows.map((r, ri) => (
                     <tr key={ri}>
                       {mappedCols.map((i) => (

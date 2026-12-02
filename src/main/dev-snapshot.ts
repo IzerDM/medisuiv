@@ -23,7 +23,7 @@ export function devSnapshot(win: BrowserWindow): void {
       if (routes[i] !== '=') await win.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(routes[i])}`)
       win.show()
       win.webContents.invalidate()
-      await new Promise((r) => setTimeout(r, 1200))
+      await new Promise((r) => setTimeout(r, Number(process.env['MEDISUIVI_SNAP_WAIT'] || 1200)))
       await win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
       const img = await win.webContents.capturePage()
       fs.writeFileSync(join(dir!, `snap-${i}.png`), img.toPNG())

@@ -227,7 +227,7 @@ function EpisodeCard({
 
   return (
     <Card className={closed ? 'bg-slate-50/50' : ''}>
-      <div className="flex items-center gap-4 px-6 py-4 border-b border-slate-100">
+      <div className="flex items-center gap-4 px-6 py-4 border-b border-slate-900/[0.06] dark:border-white/[0.07]">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
             <h3 className="text-lg font-semibold text-slate-900">{episode.motif}</h3>
@@ -250,7 +250,7 @@ function EpisodeCard({
           {menu && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
-              <div className="absolute right-0 top-10 z-20 w-56 rounded-xl border border-slate-200 bg-white shadow-lg py-1">
+              <div className="absolute right-0 top-10 z-20 w-56 rounded-xl glass-strong animate-pop-in py-1">
                 <button
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-slate-50"
                   onClick={() => {
@@ -274,7 +274,7 @@ function EpisodeCard({
         {episode.events.map((ev, i) => (
           <li key={ev.id} className="relative flex gap-4 group">
             <div className="flex flex-col items-center">
-              <span className="w-3.5 h-3.5 mt-1.5 rounded-full ring-4 ring-white shrink-0" style={{ backgroundColor: ev.status_color }} />
+              <span className="w-3.5 h-3.5 mt-1.5 rounded-full ring-4 ring-surface shrink-0" style={{ backgroundColor: ev.status_color }} />
               {i < episode.events.length - 1 && <span className="w-px flex-1 bg-slate-200 my-1" />}
             </div>
             <div className="flex-1 pb-5 min-w-0">

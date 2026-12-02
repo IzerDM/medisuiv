@@ -11,6 +11,7 @@
 - [x] CP8 — Excel export/import
 - [x] CP9 — Sauvegarde et restauration
 - [x] CP10 — Build et vérification finale
+- [x] CP11 — Refonte visuelle « verre liquide » (thème clair / sombre)
 
 ## Prochaine étape
 Tous les checkpoints sont terminés. En attente de la relecture / validation (rien n'a été poussé).
@@ -27,6 +28,8 @@ Tous les checkpoints sont terminés. En attente de la relecture / validation (ri
 - **Pont IPC typé** : le contrat est dans `src/shared/api.ts` (interface `Api` + liste `API_CHANNELS`). Le preload expose `window.api.*` (chaque méthode = `ipcRenderer.invoke`) et `window.apiEvents` (événements main → renderer). Les erreurs sont enveloppées `{ok, data|error}` pour que les messages français arrivent intacts au renderer. Les handlers sont dans `src/main/handlers.ts` (typés contre `Api`).
 - **Sécurité** : `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP stricte, navigation et nouvelles fenêtres bloquées.
 - **Hors ligne garanti** : `session.webRequest.onBeforeRequest` annule toute requête qui n'est pas locale (file:, data:, blob:, devtools: et le serveur Vite en dev uniquement).
+- **Refonte « verre liquide » (CP11)** : inspirée d'un composant 21st.dev (tableau de bord analytique en anglais), mais **pas copiée** : ce composant chargeait Google Fonts, une carte depuis jsdelivr, une photo distante et des liens d'achat, incompatibles avec le hors-ligne. Le style est reproduit en CSS local (`src/renderer/src/glass.css`) : fond « aurora » en dégradés, panneaux en verre (`glass`, `glass-stage`, `glass-strong`, `glass-card`), pastille de navigation qui glisse, tuiles qui basculent à l'entrée, compteurs animés, inclinaison 3D au survol, transition circulaire du thème (View Transitions). **Aucune dépendance ajoutée** (pas de GSAP, décision validée). Animations désactivées si Windows demande moins d'animations.
+- **Thème sombre** : `data-theme="dark"` sur `<html>`, mémorisé dans `localStorage` (par poste, pas dans la base, donc non concerné par la sauvegarde/restauration). Les couleurs Tailwind (`slate-*`, teintes 50/100/200, encres 700–900) sont redéfinies en mode sombre dans `glass.css`, ce qui adapte tous les écrans sans les réécrire. Couleur `surface` (`bg-surface`) pour les fonds pleins (champs, menus, calendrier) ; ne plus utiliser `bg-white` pour un fond.
 - **Police** : Inter (woff2 latin + latin-ext, 400/500/600/700) copiée dans `src/renderer/src/assets/fonts`.
 - **Routage** : mini routeur par hash (`src/renderer/src/lib/router.ts`), compatible `file://`.
 - **Outil de test (dev uniquement)** : `MEDISUIVI_USERDATA=<dossier>` isole les données ; `MEDISUIVI_SNAPSHOT=<dossier> MEDISUIVI_ROUTES="/,/patients"` capture chaque page en PNG puis quitte. Ignoré dans l'app packagée.

@@ -111,7 +111,7 @@ export default function Patients(): React.JSX.Element {
         ) : (
           <table className="w-full text-left">
             <thead>
-              <tr className="text-sm text-slate-500 border-b border-slate-100 bg-slate-50/60">
+              <tr className="text-sm text-slate-500 border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-slate-50/60">
                 <th className="font-medium px-5 py-3">Patient</th>
                 <th className="font-medium px-3 py-3">Grade</th>
                 <th className="font-medium px-3 py-3">Matricule</th>
@@ -119,7 +119,7 @@ export default function Patients(): React.JSX.Element {
                 <th className="font-medium px-5 py-3 text-right">Mis à jour</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
               {filtered.map((p) => (
                 <PatientRow key={p.id} p={p} />
               ))}
@@ -144,7 +144,7 @@ export default function Patients(): React.JSX.Element {
 
 function PatientRow({ p }: { p: PatientListItem }): React.JSX.Element {
   return (
-    <tr className="hover:bg-sky-50/40 cursor-pointer" onClick={() => navigate(`/patients/${p.id}`)}>
+    <tr className="hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors cursor-pointer" onClick={() => navigate(`/patients/${p.id}`)}>
       <td className="px-5 py-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-sm font-semibold shrink-0">{initials(p.data)}</div>

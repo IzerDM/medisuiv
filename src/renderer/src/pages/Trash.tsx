@@ -98,7 +98,7 @@ export default function Trash(): React.JSX.Element {
         ) : items.length === 0 ? (
           <EmptyState icon={<Trash2 className="w-10 h-10" />} text="La corbeille est vide." />
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
             {items.map((it) => (
               <li key={`${it.kind}-${it.id}`} className="flex items-center gap-4 px-5 py-3.5">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">

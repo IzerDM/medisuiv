@@ -94,7 +94,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }): React.J
           {toasts.map((t) => (
             <div
               key={t.id}
-              className="animate-toast-in pointer-events-auto flex items-start gap-3 rounded-xl bg-white border border-slate-200 shadow-lg px-4 py-3"
+              className="animate-toast-in pointer-events-auto flex items-start gap-3 rounded-xl glass-strong px-4 py-3"
             >
               {t.kind === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />}
               {t.kind === 'error' && <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />}

@@ -53,7 +53,7 @@ export default function StatusesManager(): React.JSX.Element {
           <Spinner />
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
           {statuses.map((s, i) => (
             <li key={s.id} className={`flex items-center gap-4 px-5 py-3 ${s.active ? '' : 'bg-slate-50/70'}`}>
               <div className="flex flex-col">

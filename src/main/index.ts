@@ -40,7 +40,7 @@ function createWindow(startHidden: boolean): void {
     show: false,
     title: 'MédiSuivi',
     icon: iconAsset,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#d7e7f6',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
