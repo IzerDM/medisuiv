@@ -20,6 +20,12 @@ let current: Theme = stored()
 /** Called once before React renders, so the first frame already has the right theme. */
 export function applyStoredTheme(): void {
   document.documentElement.dataset.theme = current
+  syncWindow(current)
+}
+
+/** Window buttons (minimise / maximise / close) are drawn by Windows: tell main to recolour them. */
+function syncWindow(t: Theme): void {
+  window.api?.setWindowTheme(t).catch(() => undefined)
 }
 
 export function setTheme(t: Theme, origin?: { x: number; y: number }): void {
@@ -33,6 +39,7 @@ export function setTheme(t: Theme, origin?: { x: number; y: number }): void {
       /* ignore */
     }
     listeners.forEach((fn) => fn(t))
+    syncWindow(t)
   }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }

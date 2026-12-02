@@ -13,6 +13,7 @@ import * as backup from './backup'
 import { getAppSettings, setAutoStart } from './app-settings'
 import { createTestAppointments } from './dev-tools'
 import { dataChanged } from './events-bus'
+import { applyWindowTheme } from './window-theme'
 
 export const handlers: Impl = {
   appInfo: () => ({
@@ -80,5 +81,6 @@ export const handlers: Impl = {
   getSettings: () => getAppSettings(),
   setAutoStart: (enabled) => setAutoStart(enabled),
 
+  setWindowTheme: (theme) => applyWindowTheme(theme),
   devCreateTestAppointments: () => createTestAppointments()
 }

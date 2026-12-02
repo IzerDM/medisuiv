@@ -92,6 +92,8 @@ export interface Api {
   setAutoStart(enabled: boolean): Promise<AppSettings>
 
   // Outils de développement (refusés dans l'application installée)
+  /** Recolours the window buttons (minimise / maximise / close) to match the app theme and remembers it. */
+  setWindowTheme(theme: 'light' | 'dark'): Promise<void>
   devCreateTestAppointments(): Promise<string>
 }
 
@@ -142,6 +144,7 @@ export const API_CHANNELS = [
   'markAllAlertsSeen',
   'getSettings',
   'setAutoStart',
+  'setWindowTheme',
   'devCreateTestAppointments'
 ] as const satisfies readonly ApiChannel[]
 

@@ -168,7 +168,7 @@ export async function restoreBackup(filePath: string): Promise<{ safetyPath: str
   pruneSafety(dir)
 
   // Settings that belong to this PC, not to the data: kept across a restore.
-  const keep = ['auto_start', 'backup_folder', 'last_backup_at', 'last_backup_path', 'tray_hint_shown'].map((k) => [k, getSetting(k)] as const)
+  const keep = ['auto_start', 'backup_folder', 'last_backup_at', 'last_backup_path', 'tray_hint_shown', 'ui_theme'].map((k) => [k, getSetting(k)] as const)
 
   closeDb()
   try {

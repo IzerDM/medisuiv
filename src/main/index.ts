@@ -1,3 +1,4 @@
+import { savedTheme, titleBarOverlay } from './window-theme'
 import { app, BrowserWindow, Menu, Tray, dialog, nativeImage, session } from 'electron'
 import { join, sep } from 'path'
 import iconPath from '../../resources/icon.png?asset'
@@ -40,7 +41,11 @@ function createWindow(startHidden: boolean): void {
     show: false,
     title: 'MédiSuivi',
     icon: iconAsset,
-    backgroundColor: '#d7e7f6',
+    // No Windows title bar (icon + title): the page draws to the top edge and the
+    // native minimise / maximise / close buttons float over it, recoloured per theme.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: titleBarOverlay(savedTheme()),
+    backgroundColor: savedTheme() === 'dark' ? '#0a1424' : '#d7e7f6',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

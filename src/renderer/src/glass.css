@@ -264,6 +264,10 @@ body {
   .nav-pill { transition: none !important; }
 }
 
+/* Custom title bar: draggable like the native one. */
+.titlebar { -webkit-app-region: drag; }
+.titlebar button, .titlebar a { -webkit-app-region: no-drag; }
+
 /* Status badges: darker ink on light glass, lighter ink on dark glass. */
 .badge-ink { color: var(--ink); }
 [data-theme='dark'] .badge-ink { color: var(--ink-dark); }

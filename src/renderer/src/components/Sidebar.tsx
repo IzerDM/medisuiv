@@ -30,7 +30,7 @@ export default function Sidebar({ path }: { path: string }): React.JSX.Element {
   }, [active])
 
   return (
-    <aside className="glass w-64 shrink-0 m-3 mr-0 rounded-[28px] flex flex-col">
+    <aside className="glass w-64 shrink-0 mx-3 mb-3 mr-0 rounded-[28px] flex flex-col">
       <div className="flex items-center gap-3 px-5 h-20">
         <div className="gloss w-11 h-11 rounded-2xl text-white flex items-center justify-center bg-gradient-to-br from-sky-500 to-teal-500 [--gloss-shadow:rgb(14_165_233/0.9)]">
           <Cross className="w-6 h-6 drop-shadow" fill="currentColor" strokeWidth={0} />
